@@ -1,0 +1,684 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Student Feedback Dashboard</title>
+
+    <!-- Chart.js library -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 25px;
+            color: #334155;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        /* HEADER */
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            color: #087f70;
+            margin: 0;
+        }
+
+        .header-links a {
+            display: inline-block;
+            padding: 11px 16px;
+            margin-left: 5px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            background: #087f70;
+            font-size: 14px;
+        }
+
+        .header-links a:hover {
+            background: #06675c;
+        }
+
+        /* STATISTICS CARDS */
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 15px;
+            margin: 0 0 12px;
+        }
+
+        .stat-card p {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+            color: #087f70;
+        }
+
+        /* CHARTS */
+
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            height: 350px;
+        }
+
+        .chart-card h2 {
+            font-size: 18px;
+            margin-top: 0;
+        }
+
+        .chart-wrapper {
+            height: 270px;
+            position: relative;
+        }
+
+        /* SEARCH AND FILTERS */
+
+        .filter-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .filter-card h2 {
+            margin-top: 0;
+            font-size: 19px;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto auto;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .filter-form label {
+            display: block;
+            font-weight: bold;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .filter-form input,
+        .filter-form select {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .filter-form button,
+        .reset-btn {
+            padding: 11px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .filter-form button {
+            background: #087f70;
+            color: white;
+        }
+
+        .reset-btn {
+            background: #64748b;
+            color: white;
+        }
+
+        /* FEEDBACK TABLE */
+
+        .table-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .table-card h2 {
+            margin-top: 0;
+        }
+
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        th {
+            background: #087f70;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        /* SENTIMENT LABELS */
+
+        .sentiment {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .positive {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .negative {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .neutral {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .empty-message {
+            text-align: center;
+            padding: 25px;
+            color: #777;
+        }
+
+        /* RESPONSIVE DESIGN */
+
+        @media (max-width: 850px) {
+
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 500px) {
+
+            body {
+                padding: 12px;
+            }
+
+            .stats-container {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+
+    <div class="header">
+
+        <h1>Student Feedback Dashboard</h1>
+
+        <div class="header-links">
+
+            <!-- Export CSV -->
+            <a href="/export">Export CSV</a>
+
+            <!-- Open Student Feedback Form -->
+            <a href="/form">Submit Feedback</a>
+
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="stats-container">
+
+        <div class="stat-card">
+            <h3>Total Feedback</h3>
+            <p>{{ stats.total }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Positive Feedback</h3>
+            <p>{{ stats.sentiments.Positive }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Negative Feedback</h3>
+            <p>{{ stats.sentiments.Negative }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Neutral Feedback</h3>
+            <p>{{ stats.sentiments.Neutral }}</p>
+        </div>
+
+    </div>
+
+
+    <!-- CHARTS -->
+
+    <div class="charts-container">
+
+        <!-- SENTIMENT ANALYSIS -->
+
+        <div class="chart-card">
+
+            <h2>Sentiment Analysis</h2>
+
+            <div class="chart-wrapper">
+                <canvas id="sentimentChart"></canvas>
+            </div>
+
+        </div>
+
+
+        <!-- CATEGORY-WISE FEEDBACK -->
+
+        <div class="chart-card">
+
+            <h2>Category-wise Feedback</h2>
+
+            <div class="chart-wrapper">
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <div class="filter-card">
+
+        <h2>Search and Filter Feedback</h2>
+
+        <form action="/dashboard/search" method="get"
+              class="filter-form">
+
+            <div>
+
+                <label>Search Feedback</label>
+
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Search keyword..."
+                    value="{{ keyword }}"
+                >
+
+            </div>
+
+
+            <!-- CATEGORY FILTER -->
+
+            <div>
+
+                <label>Category</label>
+
+                <select name="category">
+
+                    <option value="">All Categories</option>
+
+                    <option value="Teachers"
+                        {% if selected_category == "Teachers" %}selected{% endif %}>
+                        Teachers
+                    </option>
+
+                    <option value="Courses"
+                        {% if selected_category == "Courses" %}selected{% endif %}>
+                        Courses
+                    </option>
+
+                    <option value="Hostel"
+                        {% if selected_category == "Hostel" %}selected{% endif %}>
+                        Hostel
+                    </option>
+
+                    <option value="Transport"
+                        {% if selected_category == "Transport" %}selected{% endif %}>
+                        Transport
+                    </option>
+
+                    <option value="University Facilities"
+                        {% if selected_category == "University Facilities" %}selected{% endif %}>
+                        University Facilities
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- SENTIMENT FILTER -->
+
+            <div>
+
+                <label>Sentiment</label>
+
+                <select name="sentiment">
+
+                    <option value="">All Sentiments</option>
+
+                    <option value="Positive"
+                        {% if selected_sentiment == "Positive" %}selected{% endif %}>
+                        Positive
+                    </option>
+
+                    <option value="Negative"
+                        {% if selected_sentiment == "Negative" %}selected{% endif %}>
+                        Negative
+                    </option>
+
+                    <option value="Neutral"
+                        {% if selected_sentiment == "Neutral" %}selected{% endif %}>
+                        Neutral
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- APPLY FILTERS -->
+
+            <button type="submit">
+                Apply Filters
+            </button>
+
+
+            <!-- RESET FILTERS -->
+
+            <a href="/dashboard" class="reset-btn">
+                Reset
+            </a>
+
+        </form>
+
+    </div>
+
+
+    <!-- FEEDBACK RECORDS TABLE -->
+
+    <div class="table-card">
+
+        <h2>Student Feedback Records</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+                        <th>ID</th>
+                        <th>Feedback</th>
+                        <th>Category</th>
+                        <th>Sentiment</th>
+                        <th>AI Explanation</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in records %}
+
+                    <tr>
+
+                        <td>{{ item.id }}</td>
+
+                        <td>{{ item.feedback }}</td>
+
+                        <td>{{ item.category }}</td>
+
+                        <td>
+
+                            <span class="sentiment
+                                {% if item.sentiment == 'Positive' %}positive
+                                {% elif item.sentiment == 'Negative' %}negative
+                                {% else %}neutral{% endif %}">
+
+                                {{ item.sentiment }}
+
+                            </span>
+
+                        </td>
+
+                        <td>{{ item.reason }}</td>
+
+                        <td>{{ item.created_at }}</td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="6" class="empty-message">
+                            No feedback records found.
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CHART.JS -->
+
+<script>
+
+    // =====================================
+    // SENTIMENT ANALYSIS DOUGHNUT CHART
+    // =====================================
+
+    const sentimentLabels = [
+        "Positive",
+        "Negative",
+        "Neutral"
+    ];
+
+    const sentimentValues = [
+        {{ stats.sentiments.Positive | tojson }},
+        {{ stats.sentiments.Negative | tojson }},
+        {{ stats.sentiments.Neutral | tojson }}
+    ];
+
+    new Chart(
+        document.getElementById("sentimentChart"),
+        {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: sentimentLabels,
+
+                datasets: [{
+
+                    label: "Feedback Sentiment",
+
+                    data: sentimentValues,
+
+                    backgroundColor: [
+                        "#10b981",
+                        "#ef4444",
+                        "#94a3b8"
+                    ],
+
+                    borderWidth: 1
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false
+
+            }
+
+        }
+    );
+
+
+    // =====================================
+    // CATEGORY-WISE BAR CHART
+    // =====================================
+
+    const categoryLabels =
+        {{ stats.categories.keys() | list | tojson }};
+
+    const categoryValues =
+        {{ stats.categories.values() | list | tojson }};
+
+    new Chart(
+        document.getElementById("categoryChart"),
+        {
+
+            type: "bar",
+
+            data: {
+
+                labels: categoryLabels,
+
+                datasets: [{
+
+                    label: "Number of Feedback Records",
+
+                    data: categoryValues,
+
+                    backgroundColor: "#087f70",
+
+                    borderRadius: 5
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        ticks: {
+                            precision: 0
+                        }
+
+                    }
+
+                }
+
+            }
+
+        }
+    );
+
+</script>
+
+</body>
+</html>

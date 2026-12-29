@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Feedback Analyzer</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Student Feedback Analyzer</h1>
+
+        <p>Share your feedback about university services.</p>
+
+        <form action="/submit" method="post">
+
+            <label>Feedback Category</label>
+
+            <select name="category" required>
+                <option value="">Select Category</option>
+                <option value="Teachers">Teachers</option>
+                <option value="Courses">Courses</option>
+                <option value="Hostel">Hostel</option>
+                <option value="Transport">Transport</option>
+                <option value="University Facilities">
+                    University Facilities
+                </option>
+            </select>
+
+            <label>Your Feedback</label>
+
+            <textarea
+                name="feedback"
+                placeholder="Write your feedback here..."
+                required
+            ></textarea>
+
+            <button type="submit">Analyze Feedback</button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>
